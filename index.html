@@ -681,6 +681,15 @@ a:hover,
     transform: translateY(0);
 }
 
+/* Keep scene clues in the story instead of repeating them as interface prompts. */
+.checkpoint-notice,
+.evidence-found,
+.case-success,
+.case-failure,
+.warning-copy {
+    display: none !important;
+}
+
 /* SugarCube adds evidence-dialog directly to its native modal body. */
 #ui-dialog-body.evidence-dialog {
     max-height: min(72vh, 720px);
@@ -1516,15 +1525,8 @@ setup.captureCheckpoint = function (passageName) {
 
 /** 用短暂提示告知玩家存档已经写入，不弹窗打断当前阅读。 */
 setup.showCheckpointNotice = function (message) {
-    const notice = document.createElement('div');
-    notice.className = 'checkpoint-notice';
-    notice.textContent = message;
-    document.body.appendChild(notice);
-    window.setTimeout(() => notice.classList.add('is-visible'), 20);
-    window.setTimeout(() => {
-        notice.classList.remove('is-visible');
-        window.setTimeout(() => notice.remove(), 220);
-    }, 2400);
+    // Keep the old entry point for save-flow compatibility without showing a tip.
+    void message;
 };
 
 /** 把当前完整状态写入玩家选择的主动槽位；已有内容必须再次确认才覆盖。 */
@@ -2493,14 +2495,12 @@ window.addEventListener('message', function (event) {
  */
 setup.tryDrawerCode = function () {
     const input = document.getElementById('drawer-code-input');
-    const feedback = document.getElementById('drawer-code-feedback');
-    if (!input || !feedback) {
+    if (!input) {
         return;
     }
 
     const code = input.value.trim();
     if (!/^\d{4}$/.test(code)) {
-        feedback.textContent = '需要四位数字。';
         input.focus();
         return;
     }
@@ -2512,7 +2512,6 @@ setup.tryDrawerCode = function () {
     }
 
     State.variables.drawerCodeAttempts += 1;
-    feedback.textContent = '密码轮轻轻弹回。便笺写的是“出事那天”，不是那辆车的编号。';
     input.value = '';
     input.focus();
 };
@@ -2539,12 +2538,7 @@ $(document).on(':passagedisplay', function () {
     document.documentElement.classList.toggle('pollution-danger', pollution >= 8);
 
     if (pollution < 6) State.variables.pollutionWarningShown = false;
-    if (pollution >= 6 && pollution < 10 && !State.variables.pollutionWarningShown && State.passage !== 'LostEnding') {
-        State.variables.pollutionWarningShown = true;
-        window.setTimeout(() => {
-            if (State.variables.pollution >= 6 && State.variables.pollution < 10) setup.showCheckpointNotice('校验章错位。后续记录可能有误，请对照原件。');
-        }, 280);
-    }
+    if (pollution >= 6 && pollution < 10) State.variables.pollutionWarningShown = true;
 
     // 达到10后不再允许玩家用普通段落绕开迷失结局。
     if (pollution >= 10 && State.passage !== 'LostEnding' && State.passage !== 'Start') {
@@ -2687,15 +2681,14 @@ $(document).on(':passageend', function () {
     function machine(el) {
         const p = State.variables.photo;
         const spec = {
-            '复写': { clue: 'carbon', labels: ['左边距','右边距'], stops: [['−2','−1','0','+1','+2'],['−2','−1','0','+1','+2']], target: [3,1], hint: '两边各有一个十字。把蓝色十字调到黑色十字中央。' },
-            '底片': { clue: 'film', labels: ['胶卷','片格'], stops: [['甲','乙','丙'],['14','15','16','17','18','19']], target: [1,3], hint: '翻证据簿，查合影背面铅笔写下的卷号和片格。' },
-            '信封': { clue: 'envelope', labels: ['穿孔','手写号'], stops: [['一','二','三','四'],['3','4','5','6','7','8']], target: [1,3], hint: '取件联收走了。证据簿还记着纸片上孔和字的样子。' }
+            '复写': { clue: 'carbon', labels: ['左边距','右边距'], stops: [['−2','−1','0','+1','+2'],['−2','−1','0','+1','+2']], target: [3,1] },
+            '底片': { clue: 'film', labels: ['胶卷','片格'], stops: [['甲','乙','丙'],['14','15','16','17','18','19']], target: [1,3] },
+            '信封': { clue: 'envelope', labels: ['穿孔','手写号'], stops: [['一','二','三','四'],['3','4','5','6','7','8']], target: [1,3] }
         }[p.station];
         const wheel = p.wheel ? [...p.wheel] : (p.station === '复写' ? [2,2] : [0,0]);
         const screen = el.querySelector('#machine-screen');
         const note = el.querySelector('#machine-note');
         el.querySelector('#machine-type').textContent = p.station;
-        el.querySelector('#machine-hint').textContent = spec.hint;
         const rack = el.querySelector('.proof-wheels');
         rack.innerHTML = spec.labels.map((label, i) => `<div><span>${label}</span><button aria-label="${label}后退" data-wheel="${i}" data-step="-1">−</button><output></output><button aria-label="${label}前进" data-wheel="${i}" data-step="1">＋</button></div>`).join('');
         function paint() {
@@ -2719,7 +2712,7 @@ $(document).on(':passageend', function () {
         };
         el.querySelector('#machine-check').onclick = () => {
             if (!wheel.every((n,i) => n === spec.target[i])) {
-                note.textContent = p.station === '复写' ? '纸歪了。让两端的十字都重合。' : '编号对不上，手柄弹回了原位。再看一眼机旁备忘。';
+                note.textContent = '手柄弹回原位，纸带没有通过。';
                 return;
             }
             setup.photoClue(spec.clue);
@@ -2740,11 +2733,9 @@ $(document).on(':passageend', function () {
         document.getElementById('proof-submit').onclick = () => {
             const [owner, agent, count] = fields.map(input => input.value);
             const result = document.getElementById('proof-result');
-            if (!owner || !agent || !count) result.textContent = '有空格。可以暂缓认定。';
-            else if (owner === agent) result.textContent = '代领栏和收件人重名了。两张便条分别在说谁？';
-            else if (count !== '一张') result.textContent = '重看原单。站位、欠数和加洗数分三栏。';
-            else if (owner !== '沈秀兰' || agent !== '沈秀云') result.textContent = '付款人托姐姐取件。核对你带回的原件，别只看签名。';
-            else {
+            if (!owner || !agent || !count || owner === agent || count !== '一张' || owner !== '沈秀兰' || agent !== '沈秀云') {
+                result.textContent = '';
+            } else {
                 const v = State.variables;
                 if (!v.photo.verified) v.truth += 2;
                 v.photo.verified = true;
@@ -2893,7 +2884,6 @@ $(document).on(':passageend', function () {
 &lt;div class=&quot;proof-wheels&quot;&gt;&lt;/div&gt;
 &lt;button id=&quot;machine-check&quot; type=&quot;button&quot; class=&quot;choice-button&quot;&gt;压下手柄&lt;/button&gt;
 &lt;p id=&quot;machine-note&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
-&lt;details&gt;&lt;summary&gt;查看机旁的备忘&lt;/summary&gt;&lt;p id=&quot;machine-hint&quot;&gt;&lt;/p&gt;&lt;/details&gt;
 &lt;/section&gt;
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="15" name="PhotoFind" tags="" position="600,225" size="100,100">&lt;&lt;set $shiftTime to &quot;02:05&quot;&gt;&gt;
 &lt;&lt;if $photo.station === &#39;复写&#39;&gt;&gt;
@@ -4133,14 +4123,13 @@ $(document).on(':passageend', function () {
 &lt;p&gt;你把胶带下找到的铜钥匙插入钥匙孔。锁芯先涩了一下，随后转开。&lt;/p&gt;
 &lt;div class=&quot;choice-list&quot;&gt;[[用铜钥匙打开第三个抽屉-&gt;EmergencyDrawer]]&lt;/div&gt;
 &lt;&lt;else&gt;&gt;
-&lt;p&gt;打字机便笺说密码是“出事那天”。事故报告和旧网页上都有日期。你需要把月份和日期合成四位数。&lt;/p&gt;
+&lt;p&gt;抽屉正面的锁有四个数字轮。档案和旧网页都留有日期。&lt;/p&gt;
 
 &lt;label class=&quot;drawer-code-label&quot; for=&quot;drawer-code-input&quot;&gt;输入四位密码&lt;/label&gt;
 &lt;div class=&quot;drawer-code-row&quot;&gt;
-    &lt;input id=&quot;drawer-code-input&quot; class=&quot;drawer-code-input&quot; type=&quot;text&quot; inputmode=&quot;numeric&quot; maxlength=&quot;4&quot; autocomplete=&quot;off&quot; aria-describedby=&quot;drawer-code-feedback&quot;&gt;
+    &lt;input id=&quot;drawer-code-input&quot; class=&quot;drawer-code-input&quot; type=&quot;text&quot; inputmode=&quot;numeric&quot; maxlength=&quot;4&quot; autocomplete=&quot;off&quot;&gt;
     &lt;button id=&quot;drawer-code-submit&quot; class=&quot;choice-button drawer-code-submit&quot; type=&quot;button&quot;&gt;试一下&lt;/button&gt;
 &lt;/div&gt;
-&lt;p id=&quot;drawer-code-feedback&quot; class=&quot;drawer-code-feedback&quot; aria-live=&quot;polite&quot;&gt;&lt;&lt;if $drawerCodeAttempts &gt; 0&gt;&gt;轮子弹回了原处。还差一个日期。&lt;&lt;/if&gt;&gt;&lt;/p&gt;
 
 &lt;div class=&quot;choice-list&quot;&gt;
 &lt;&lt;if $clerkCallHeard and !$evidence.includes(&quot;打字机底下的铜钥匙&quot;)&gt;&gt;[[沿着老许说的位置找钥匙-&gt;DeskKey]]&lt;&lt;/if&gt;&gt;
@@ -4203,7 +4192,7 @@ $(document).on(':passageend', function () {
 &lt;div class=&quot;choice-list&quot;&gt;
 &lt;&lt;if !$questionsAsked.includes(&quot;c-now&quot;)&gt;&gt;[[“至少现在不是”是什么意思？-&gt;QuestionCNow]]&lt;&lt;/if&gt;&gt;
 &lt;&lt;if !$questionsAsked.includes(&quot;c-passenger&quot;)&gt;&gt;[[你想用雨伞找回谁？-&gt;QuestionCPassenger]]&lt;&lt;/if&gt;&gt;
-&lt;&lt;if !$questionsAsked.includes(&quot;c-log&quot;)&gt;&gt;[[为什么线路日志被改成你的名字？-&gt;QuestionCLog]]&lt;&lt;if !$archivesViewed.includes(&quot;missing&quot;)&gt;&gt;&lt;small&gt;未调阅线路日志，直接指控将记违规。&lt;/small&gt;&lt;&lt;/if&gt;&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;if !$questionsAsked.includes(&quot;c-log&quot;)&gt;&gt;[[为什么线路日志被改成你的名字？-&gt;QuestionCLog]]&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
@@ -4624,7 +4613,7 @@ $(document).on(':passageend', function () {
 &lt;&lt;/if&gt;&gt;
 
 &lt;div class=&quot;choice-list&quot;&gt;
-&lt;&lt;if $ownerDecision !== &quot;无法认定&quot;&gt;&gt;&lt;&lt;if $ownerDecision !== &quot;林小雨&quot;&gt;&gt;&lt;small&gt;缺少持有权凭据，交付将记违规。&lt;/small&gt;&lt;&lt;else&gt;&gt;&lt;small&gt;伞带仍在渗水。&lt;/small&gt;&lt;&lt;/if&gt;&gt;&lt;&lt;link &quot;归还｜把雨伞交给认定的失主&quot;&gt;&gt;&lt;&lt;set $disposition to &quot;归还&quot;&gt;&gt;&lt;&lt;goto &quot;ReturnResult&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;if $ownerDecision !== &quot;无法认定&quot;&gt;&gt;&lt;&lt;link &quot;归还｜把雨伞交给认定的失主&quot;&gt;&gt;&lt;&lt;set $disposition to &quot;归还&quot;&gt;&gt;&lt;&lt;goto &quot;ReturnResult&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;link &quot;扣留｜将雨伞封存在失物处&quot;&gt;&gt;&lt;&lt;set $disposition to &quot;扣留&quot;&gt;&gt;&lt;&lt;goto &quot;RetainResult&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;&lt;link &quot;销毁｜启动异常物焚化程序&quot;&gt;&gt;&lt;&lt;set $disposition to &quot;销毁&quot;&gt;&gt;&lt;&lt;goto &quot;DestroyResult&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;&lt;if $anchorKnown and $ownerDecision === &quot;林小雨&quot;&gt;&gt;&lt;&lt;link &quot;解除锚点｜剪断车票，再归还雨伞（违规拆分）&quot;&gt;&gt;&lt;&lt;set $disposition to &quot;解除锚点&quot;&gt;&gt;&lt;&lt;goto &quot;SeverResult&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
