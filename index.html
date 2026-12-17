@@ -2781,7 +2781,7 @@ $(document).on(':passageend', function () {
 &lt;details class=&quot;proof-alt&quot;&gt;&lt;summary&gt;按部位勘验&lt;/summary&gt;&lt;div class=&quot;proof-tools&quot;&gt;&lt;button data-spot=&quot;gap&quot;&gt;左边空位&lt;/button&gt;&lt;button data-spot=&quot;hand&quot;&gt;肩头&lt;/button&gt;&lt;button data-spot=&quot;lens&quot;&gt;镜片&lt;/button&gt;&lt;button data-spot=&quot;wood&quot;&gt;柜台边缘&lt;/button&gt;&lt;/div&gt;&lt;/details&gt;
 &lt;div class=&quot;choice-list&quot;&gt;
 &lt;&lt;if !$photo.back&gt;&gt;[[翻过来，看看日期-&gt;PhotoBack]]&lt;&lt;else&gt;&gt;[[把背面再看一遍-&gt;PhotoBack]]&lt;&lt;/if&gt;&gt;
-&lt;&lt;if !$photo.mirror&gt;&gt;&lt;&lt;link &quot;把胸牌贴到玻璃上，找自己的脸（违反第二条）&quot;&gt;&gt;&lt;&lt;set $photo.mirror to true&gt;&gt;&lt;&lt;run setup.citeRule(&quot;旧照第二条 · 对照胸牌指认本人&quot;)&gt;&gt;&lt;&lt;set $pollution += 3&gt;&gt;&lt;&lt;goto &quot;PhotoMirror&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;if !$photo.mirror&gt;&gt;&lt;&lt;link &quot;把胸牌贴到玻璃上，找自己的脸&quot;&gt;&gt;&lt;&lt;set $photo.mirror to true&gt;&gt;&lt;&lt;run setup.citeRule(&quot;旧照第二条 · 对照胸牌指认本人&quot;)&gt;&gt;&lt;&lt;set $pollution += 3&gt;&gt;&lt;&lt;goto &quot;PhotoMirror&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;include &#39;PhotoDry&#39;&gt;&gt;
 &lt;div id=&quot;proof-next&quot; hidden&gt;[[把正反两面的发现摊开-&gt;PhotoFork]]&lt;/div&gt;
 &lt;small id=&quot;hand-check&quot;&gt;初检待查：谁的手搭在了旁人的肩头？&lt;/small&gt;
@@ -2833,7 +2833,7 @@ $(document).on(':passageend', function () {
 &lt;div class=&quot;notice system-copy&quot;&gt;01:45 落闸。此后离岗记一次处分。留守可截取复写联。&lt;&lt;if setup.hasItem(&#39;photo-stub&#39;)&gt;&gt;&lt;br&gt;赶去青石巷会错过碎纸。店里只通五分钟电。&lt;&lt;/if&gt;&gt;&lt;/div&gt;
 &lt;div class=&quot;choice-list&quot;&gt;
 &lt;&lt;link &quot;留下，给复写机换一张白纸&quot;&gt;&gt;&lt;&lt;set $photo.route to &#39;柜台&#39;&gt;&gt;&lt;&lt;run setup.removeItem(&#39;photo-stub&#39;)&gt;&gt;&lt;&lt;goto &quot;PhotoCarbon&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;&lt;if setup.hasItem(&#39;photo-stub&#39;)&gt;&gt;&lt;&lt;link &quot;带取件联去青石巷（违规，错过复写联）&quot;&gt;&gt;&lt;&lt;set $photo.route to &#39;青石巷&#39;&gt;&gt;&lt;&lt;run setup.citeRule(&#39;旧照第三条 · 落闸后外出取件&#39;)&gt;&gt;&lt;&lt;run setup.removeItem(&#39;photo-stub&#39;)&gt;&gt;&lt;&lt;goto &quot;PhotoAlley&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;if setup.hasItem(&#39;photo-stub&#39;)&gt;&gt;&lt;&lt;link &quot;带取件联去青石巷&quot;&gt;&gt;&lt;&lt;set $photo.route to &#39;青石巷&#39;&gt;&gt;&lt;&lt;run setup.citeRule(&#39;旧照第三条 · 落闸后外出取件&#39;)&gt;&gt;&lt;&lt;run setup.removeItem(&#39;photo-stub&#39;)&gt;&gt;&lt;&lt;goto &quot;PhotoAlley&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
 [[离落闸还有一会儿，再看合影-&gt;PhotoExamine]]
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="8" name="PhotoAlley" tags="" position="975,100" size="100,100">&lt;&lt;set $shiftTime to &quot;01:56&quot;&gt;&gt;
 &lt;div class=&quot;eyebrow&quot;&gt;青石巷　/　01:56&lt;/div&gt;
@@ -2979,7 +2979,7 @@ $(document).on(':passageend', function () {
 &lt;label&gt;加洗几张&lt;select id=&quot;print-count&quot;&gt;&lt;option value=&quot;&quot;&gt;未填&lt;/option&gt;&lt;option&gt;六张&lt;/option&gt;&lt;option&gt;五张&lt;/option&gt;&lt;option&gt;一张&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
 &lt;/div&gt;
 &lt;button type=&quot;button&quot; class=&quot;choice-button&quot; id=&quot;proof-submit&quot;&gt;用手头的原件校对&lt;/button&gt;
-&lt;p id=&quot;proof-result&quot; aria-live=&quot;polite&quot;&gt;可随时翻证据簿。退回重填不记处分。&lt;/p&gt;
+&lt;p id=&quot;proof-result&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
 &lt;div class=&quot;choice-list&quot;&gt;&lt;&lt;link &quot;暂不认定，保留疑点&quot;&gt;&gt;&lt;&lt;set $photo.solved to false&gt;&gt;&lt;&lt;goto &quot;PhotoReview&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="20" name="PhotoReview" tags="" position="1225,225" size="100,100">&lt;&lt;if $photo.solved&gt;&gt;
 &lt;h2&gt;两张便条都能对上&lt;/h2&gt;
@@ -3460,7 +3460,7 @@ $(document).on(':passageend', function () {
 &lt;&lt;/if&gt;&gt;
 
 &lt;div class=&quot;choice-list&quot;&gt;
-&lt;&lt;if setup.hasItem(&quot;phone-token&quot;)&gt;&gt;&lt;&lt;link &quot;带代币偷偷去长宁路（违反留守令）&quot;&gt;&gt;&lt;&lt;set $night2FieldChoice to &quot;偷偷外出&quot;&gt;&gt;&lt;&lt;set $night2WentOutside to true&gt;&gt;&lt;&lt;run setup.citeRule(&quot;留守令 · 擅离柜台前往长宁路&quot;)&gt;&gt;&lt;&lt;set $pollution += 1&gt;&gt;&lt;&lt;run setup.removeItem(&quot;phone-token&quot;)&gt;&gt;&lt;&lt;goto &quot;Night2Outside&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;if setup.hasItem(&quot;phone-token&quot;)&gt;&gt;&lt;&lt;link &quot;带代币去长宁路&quot;&gt;&gt;&lt;&lt;set $night2FieldChoice to &quot;偷偷外出&quot;&gt;&gt;&lt;&lt;set $night2WentOutside to true&gt;&gt;&lt;&lt;run setup.citeRule(&quot;留守令 · 擅离柜台前往长宁路&quot;)&gt;&gt;&lt;&lt;set $pollution += 1&gt;&gt;&lt;&lt;run setup.removeItem(&quot;phone-token&quot;)&gt;&gt;&lt;&lt;goto &quot;Night2Outside&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
 [[按指令留守柜台-&gt;Night2Stay]]
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="47" name="Night2Stay" tags="" position="850,600" size="100,100">&lt;&lt;set $night2FieldChoice to &quot;留守柜台&quot;&gt;&gt;
 &lt;div class=&quot;eyebrow&quot;&gt;留守 / 02:19&lt;/div&gt;
@@ -4177,7 +4177,7 @@ $(document).on(':passageend', function () {
 &lt;h3&gt;A｜林小雨&lt;/h3&gt;
 &lt;div class=&quot;choice-list&quot;&gt;
 &lt;&lt;if !$questionsAsked.includes(&quot;a-owner&quot;)&gt;&gt;[[你如何证明雨伞属于你？-&gt;QuestionAOwner]]&lt;&lt;/if&gt;&gt;
-&lt;&lt;if !$questionsAsked.includes(&quot;a-admin&quot;)&gt;&gt;[[顺着她的目光追问前任（违反第五条）-&gt;QuestionAAdmin]]&lt;&lt;/if&gt;&gt;
+&lt;&lt;if !$questionsAsked.includes(&quot;a-admin&quot;)&gt;&gt;[[顺着她的目光追问前任-&gt;QuestionAAdmin]]&lt;&lt;/if&gt;&gt;
 &lt;&lt;if !$questionsAsked.includes(&quot;a-night&quot;)&gt;&gt;[[事故那晚，你最后记得什么？-&gt;QuestionANight]]&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 
@@ -4504,8 +4504,8 @@ $(document).on(':passageend', function () {
 
 &lt;div class=&quot;choice-list&quot;&gt;
 &lt;&lt;link &quot;压住束带，重新封紧雨伞&quot;&gt;&gt;&lt;&lt;set $emergencyChoice to &quot;重新封紧&quot;&gt;&gt;&lt;&lt;goto &quot;EmergencySeal&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;&lt;link &quot;撑开一条缝，检查伞布内侧（违反紧急令）&quot;&gt;&gt;&lt;&lt;set $emergencyChoice to &quot;检查伞内&quot;&gt;&gt;&lt;&lt;set $pollution += 3&gt;&gt;&lt;&lt;run setup.citeRule(&quot;紧急令 · 展开红伞&quot;)&gt;&gt;&lt;&lt;goto &quot;EmergencyLook&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;&lt;link &quot;沿水迹检查第三个抽屉（开锁后记违规）&quot;&gt;&gt;&lt;&lt;set $emergencyChoice to &quot;查看第三个抽屉&quot;&gt;&gt;&lt;&lt;set $drawerFromEmergency to true&gt;&gt;&lt;&lt;goto &quot;DrawerLock&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;&lt;link &quot;撑开一条缝，检查伞布内侧&quot;&gt;&gt;&lt;&lt;set $emergencyChoice to &quot;检查伞内&quot;&gt;&gt;&lt;&lt;set $pollution += 3&gt;&gt;&lt;&lt;run setup.citeRule(&quot;紧急令 · 展开红伞&quot;)&gt;&gt;&lt;&lt;goto &quot;EmergencyLook&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;&lt;link &quot;沿水迹检查第三个抽屉&quot;&gt;&gt;&lt;&lt;set $emergencyChoice to &quot;查看第三个抽屉&quot;&gt;&gt;&lt;&lt;set $drawerFromEmergency to true&gt;&gt;&lt;&lt;goto &quot;DrawerLock&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="99" name="EmergencySeal" tags="" position="1100,1225" size="100,100">&lt;div class=&quot;eyebrow&quot;&gt;稳定措施 / 重新封紧&lt;/div&gt;
 &lt;h2&gt;有什么在伞里呼吸&lt;/h2&gt;
 
@@ -4517,7 +4517,7 @@ $(document).on(':passageend', function () {
 
 &lt;div class=&quot;case-success&quot;&gt;物品已稳定。手套内侧还是干的。&lt;/div&gt;
 
-&lt;div class=&quot;choice-list&quot;&gt;[[填写归属认定-&gt;OwnershipDecision]]&lt;/div&gt;</tw-passagedata><tw-passagedata pid="100" name="EmergencyLook" tags="" position="1225,1225" size="100,100">&lt;div class=&quot;eyebrow&quot;&gt;违规检查 / 伞布内侧&lt;/div&gt;
+&lt;div class=&quot;choice-list&quot;&gt;[[填写归属认定-&gt;OwnershipDecision]]&lt;/div&gt;</tw-passagedata><tw-passagedata pid="100" name="EmergencyLook" tags="" position="1225,1225" size="100,100">&lt;div class=&quot;eyebrow&quot;&gt;伞布内侧&lt;/div&gt;
 &lt;h2&gt;十三号座&lt;/h2&gt;
 
 你把伞撑开不到一个手掌的宽度。
@@ -4538,7 +4538,7 @@ $(document).on(':passageend', function () {
 &lt;div class=&quot;choice-list&quot;&gt;[[填写归属认定-&gt;OwnershipDecision]]&lt;/div&gt;</tw-passagedata><tw-passagedata pid="101" name="EmergencyDrawer" tags="" position="100,1350" size="100,100">&lt;&lt;if !$drawerUnlockedByCode and !$drawerUnlockedByKey&gt;&gt;&lt;&lt;goto &quot;DrawerLock&quot;&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;if !$drawerOpened&gt;&gt;&lt;&lt;run setup.citeRule(&quot;紧急令 · 开启第三抽屉&quot;)&gt;&gt;&lt;&lt;set $truth += 3&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;set $drawerOpened to true&gt;&gt;
-&lt;div class=&quot;eyebrow&quot;&gt;违规调阅 / 第三个抽屉&lt;/div&gt;
+&lt;div class=&quot;eyebrow&quot;&gt;第三个抽屉&lt;/div&gt;
 &lt;h2&gt;上一任管理员的工作证&lt;/h2&gt;
 
 你没有碰雨伞，而是顺着水迹拉开第三个抽屉。
@@ -4585,7 +4585,7 @@ $(document).on(':passageend', function () {
 
 &lt;&lt;if !$drawerOpened&gt;&gt;
 &lt;div class=&quot;notice&quot;&gt;第三个抽屉还没打开。柜里的登记表可能会改变你对这起事故的判断。&lt;/div&gt;
-&lt;div class=&quot;choice-list&quot;&gt;[[回去检查第三个抽屉（开锁后记违规）-&gt;DrawerLock]]&lt;/div&gt;
+&lt;div class=&quot;choice-list&quot;&gt;[[回去检查第三个抽屉-&gt;DrawerLock]]&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;div class=&quot;choice-list&quot;&gt;
@@ -4616,7 +4616,7 @@ $(document).on(':passageend', function () {
 &lt;&lt;if $ownerDecision !== &quot;无法认定&quot;&gt;&gt;&lt;&lt;link &quot;归还｜把雨伞交给认定的失主&quot;&gt;&gt;&lt;&lt;set $disposition to &quot;归还&quot;&gt;&gt;&lt;&lt;goto &quot;ReturnResult&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;link &quot;扣留｜将雨伞封存在失物处&quot;&gt;&gt;&lt;&lt;set $disposition to &quot;扣留&quot;&gt;&gt;&lt;&lt;goto &quot;RetainResult&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;&lt;link &quot;销毁｜启动异常物焚化程序&quot;&gt;&gt;&lt;&lt;set $disposition to &quot;销毁&quot;&gt;&gt;&lt;&lt;goto &quot;DestroyResult&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;&lt;if $anchorKnown and $ownerDecision === &quot;林小雨&quot;&gt;&gt;&lt;&lt;link &quot;解除锚点｜剪断车票，再归还雨伞（违规拆分）&quot;&gt;&gt;&lt;&lt;set $disposition to &quot;解除锚点&quot;&gt;&gt;&lt;&lt;goto &quot;SeverResult&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;if $anchorKnown and $ownerDecision === &quot;林小雨&quot;&gt;&gt;&lt;&lt;link &quot;解除锚点｜剪断车票，再归还雨伞&quot;&gt;&gt;&lt;&lt;set $disposition to &quot;解除锚点&quot;&gt;&gt;&lt;&lt;goto &quot;SeverResult&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="104" name="ReturnResult" tags="" position="475,1350" size="100,100">&lt;div class=&quot;eyebrow&quot;&gt;处置结果 / 归还&lt;/div&gt;
 
 &lt;&lt;if $ownerDecision === &quot;林小雨&quot;&gt;&gt;
