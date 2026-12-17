@@ -2593,6 +2593,46 @@ $(document).on(':passageend', function () {
         const name = clues[key][0];
         if (!v.evidence.includes(name)) v.evidence.push(name);
     };
+
+    // 只计算第三夜证据与结案，避免前夜进度抬高本夜评分；两条路线的专属档案等权。
+    setup.photoRating = (photo, evidence) => {
+        const p = photo || {};
+        const found = new Set(Array.isArray(evidence) ? evidence : []);
+        const visualClues = ['相纸上多出的一只手', '左起第一道柜缝', '眼镜上的白方块', '台沿的划痕'];
+        const routeRecords = ['白班复写联', '乙卷第十七格', '挂历纸信封'];
+        const corroboratingClues = ['老许的清扫记录', '两张表共用的栏位', '退件口的蓝纸', '回拨后的底噪'];
+        const examinedCount = visualClues.filter(name => found.has(name)).length;
+
+        let points = examinedCount * 4;
+        if (found.has('合影背面的两行日期')) points += 8;
+        if (found.has('半张穿孔联')) points += 8;
+        if (routeRecords.some(name => found.has(name))) points += 16;
+        if (found.has('退件簿的抵扣栏')) points += 16;
+        if (p.solved) points += 24;
+        if (p.result === '撤单') points += 12;
+        else if (p.result === '封存') points += 6;
+        points += corroboratingClues.filter(name => found.has(name)).length * 2;
+        points = Math.min(points, 100);
+
+        // 核单未通过时，即使收集了很多材料，也不能评为 A 或 S。
+        if (!p.solved) points = Math.min(points, 74);
+
+        let grade = 'C';
+        let summary = '关键材料尚未连成可复核的证据链。';
+        if (points >= 90 && p.solved && p.result === '撤单') {
+            grade = 'S';
+            summary = '原件、现场细节与核单彼此吻合，错记的抵扣已被撤回。';
+        } else if (points >= 75 && p.solved) {
+            grade = 'A';
+            summary = '归属核单成立，主要记录能够互相对照。';
+        } else if (points >= 55) {
+            grade = 'B';
+            summary = '找到部分关键记录，但归属或处置仍留有缺口。';
+        }
+
+        return { points, grade, summary };
+    };
+
     // 道具在玩家点击时结算，按段落返回，保留已经查过的物证和路线。
     setup.dryPhoto = id => {
         const v = State.variables;
@@ -3020,6 +3060,7 @@ $(document).on(':passageend', function () {
 &lt;&lt;link &quot;用黑纸封存，暂缓扣款&quot;&gt;&gt;&lt;&lt;set $photo.result to &#39;封存&#39;&gt;&gt;&lt;&lt;goto &quot;PhotoReport&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 [[先别盖章，再核对一遍-&gt;PhotoProof]]
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="24" name="PhotoReport" tags="" position="475,350" size="100,100">&lt;&lt;set $shiftTime to &#39;04:43&#39;&gt;&gt;
+&lt;&lt;set $photo.rating to setup.photoRating($photo, $evidence)&gt;&gt;
 &lt;div class=&quot;eyebrow&quot;&gt;第三夜　/　04:43&lt;/div&gt;
 &lt;&lt;if $photo.result === &#39;撤单&#39;&gt;&gt;
 &lt;h2&gt;把手放好&lt;/h2&gt;
@@ -3047,6 +3088,8 @@ $(document).on(':passageend', function () {
 
 没有邮票。邮戳在信封里面。
 
+&lt;span class=&quot;stamp&lt;&lt;if $photo.rating.grade === &#39;S&#39;&gt;&gt; grade-s&lt;&lt;/if&gt;&gt;&quot;&gt;调查评级：&lt;&lt;print $photo.rating.grade&gt;&gt;　·　&lt;&lt;print $photo.rating.points&gt;&gt; / 100&lt;/span&gt;
+&lt;p class=&quot;decision-summary&quot;&gt;&lt;&lt;print $photo.rating.summary&gt;&gt;&lt;/p&gt;
 &lt;span class=&quot;stamp&quot;&gt;第三夜 · 完&lt;/span&gt;
 &lt;div class=&quot;choice-list&quot;&gt;&lt;button id=&quot;title-checkpoint-button&quot; class=&quot;choice-button&quot; type=&quot;button&quot;&gt;读取其他值班记录&lt;/button&gt;[[返回标题-&gt;Start]]&lt;/div&gt;</tw-passagedata><tw-passagedata pid="25" name="StoryInit" tags="" position="600,350" size="100,100">&lt;&lt;set $currentNight to 1&gt;&gt;
 &lt;&lt;set $truth to 0&gt;&gt;
